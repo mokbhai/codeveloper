@@ -42,7 +42,11 @@ export class LoggerService {
   }
 
   error(message: string, trace?: string, context?: LogContext): void {
-    this.logger.error(this.mergeContext(context), message, trace);
+    const mergedContext = this.mergeContext(context);
+    if (trace) {
+      mergedContext.trace = trace;
+    }
+    this.logger.error(mergedContext, message);
   }
 
   warn(message: string, context?: LogContext): void {
