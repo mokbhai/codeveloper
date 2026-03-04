@@ -7,6 +7,7 @@ import { ProjectsModule } from './features/projects/projects.module';
 import { ApiKeysModule } from './features/api-keys/api-keys.module';
 import { TasksModule } from './features/tasks/tasks.module';
 import { WebsocketModule } from './features/websocket/websocket.module';
+import { WorktreesModule } from './features/worktrees/worktrees.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { WebsocketModule } from './features/websocket/websocket.module';
     ApiKeysModule,
     TasksModule,
     WebsocketModule,
+    WorktreesModule,
   ],
 })
 export class AppModule {}
