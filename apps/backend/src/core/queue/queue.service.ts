@@ -228,7 +228,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
    * @returns The new job instance created for retry
    * @throws Error if the original job is not found or retry fails
    */
-  async retryJob(jobId: string): Promise<Job> {
+  async retryJob(jobId: string): Promise<Job<AgentJobData, unknown, string>> {
     try {
       const job = await this.agentsQueue.getJob(jobId);
 
@@ -236,9 +236,17 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         throw new Error(`Job not found: ${jobId}`);
       }
 
-      const newJob = await job.addJob({
+      // Clone the job data and options
+      const jobData = job.data as AgentJobData;
+      const jobOptions = {
+        priority: job.opts.priority,
         delay: 1000, // Wait 1 second before retry
-      });
+        attempts: job.opts.attempts,
+        backoff: job.opts.backoff,
+      };
+
+      // Add a new job with the same data
+      const newJob = await this.agentsQueue.add(job.name, jobData, jobOptions);
 
       this.logger.log(`Job retry initiated: ${jobId} -> ${newJob.id}`, {
         originalJobId: jobId,
@@ -370,11 +378,11 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
    * @returns A JobStatus object
    * @private
    */
-  private mapJobToStatus(job: Job, state: JobState): JobStatus {
+  private mapJobToStatus(job: Job, state: JobState | 'unknown'): JobStatus {
     return {
       id: job.id!,
       name: job.name as JobType,
-      state: state as JobStatus['state'],
+      state: state === 'unknown' ? 'waiting' : (state as JobStatus['state']),
       createdAt: new Date(job.timestamp),
       processedOn: job.processedOn ? new Date(job.processedOn) : undefined,
       finishedOn: job.finishedOn ? new Date(job.finishedOn) : undefined,

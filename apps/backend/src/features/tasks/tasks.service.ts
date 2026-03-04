@@ -1,0 +1,343 @@
+import {
+  Injectable,
+  NotFoundException,
+  Logger,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
+import { PrismaService } from '../../core/prisma/prisma.service';
+import { QueueService } from '../../core/queue/queue.service';
+import { JobType } from '../../core/queue/interfaces';
+import {
+  CreateTaskDto,
+  UpdateTaskDto,
+  TaskStage,
+  AgentStatus,
+  TaskAction,
+} from './tasks.dto';
+import { Task } from '@prisma/client';
+
+@Injectable()
+export class TasksService {
+  private readonly logger = new Logger(TasksService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queueService: QueueService,
+  ) {}
+
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    try {
+      // Verify project exists
+      const project = await this.prisma.project.findUnique({
+        where: { id: createTaskDto.projectId },
+      });
+
+      if (!project) {
+        throw new NotFoundException(`Project with ID "${createTaskDto.projectId}" not found`);
+      }
+
+      const task = await this.prisma.task.create({
+        data: {
+          title: createTaskDto.title,
+          description: createTaskDto.description,
+          projectId: createTaskDto.projectId,
+          isolation: createTaskDto.isolation || 'WORKTREE',
+          priority: createTaskDto.priority ?? 0,
+          stage: TaskStage.CREATING,
+          agentStatus: AgentStatus.IDLE,
+        },
+      });
+
+      this.logger.log(`Task created with ID: ${task.id}`);
+
+      // Queue Spec Agent job
+      await this.queueService.addAgentJob({
+        jobType: JobType.SPEC_AGENT,
+        projectId: task.projectId,
+        taskId: task.id,
+      });
+
+      return task;
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof BadRequestException) {
+        throw error;
+      }
+      this.logger.error(`Failed to create task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async findByProject(projectId: string): Promise<Task[]> {
+    try {
+      // Verify project exists
+      await this.prisma.project.findUniqueOrThrow({
+        where: { id: projectId },
+      });
+
+      return await this.prisma.task.findMany({
+        where: { projectId },
+        orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
+      });
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error(`Failed to fetch tasks for project: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async findOne(id: string): Promise<Task> {
+    try {
+      const task = await this.prisma.task.findUnique({
+        where: { id },
+      });
+
+      if (!task) {
+        throw new NotFoundException(`Task with ID "${id}" not found`);
+      }
+
+      return task;
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      this.logger.error(`Failed to fetch task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async update(id: string, updateTaskDto: UpdateTaskDto): Promise<Task> {
+    try {
+      // Check if task exists
+      await this.findOne(id);
+
+      // Prevent direct modification of certain fields through general update
+      const restrictedFields = ['retryCount'];
+      const hasRestrictedField = Object.keys(updateTaskDto).some(key =>
+        restrictedFields.includes(key)
+      );
+
+      if (hasRestrictedField) {
+        throw new BadRequestException('Cannot update restricted fields directly');
+      }
+
+      const task = await this.prisma.task.update({
+        where: { id },
+        data: updateTaskDto,
+      });
+
+      this.logger.log(`Task updated: ${id}`);
+      return task;
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof BadRequestException) {
+        throw error;
+      }
+      this.logger.error(`Failed to update task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async remove(id: string): Promise<Task> {
+    try {
+      // Check if task exists
+      const task = await this.findOne(id);
+
+      // Prevent deletion of running tasks
+      if (task.agentStatus === AgentStatus.RUNNING) {
+        throw new ConflictException('Cannot delete a running task. Pause it first.');
+      }
+
+      const deletedTask = await this.prisma.task.delete({
+        where: { id },
+      });
+
+      this.logger.log(`Task deleted: ${id}`);
+      return deletedTask;
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ConflictException) {
+        throw error;
+      }
+      this.logger.error(`Failed to delete task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async start(id: string): Promise<Task> {
+    try {
+      const task = await this.findOne(id);
+
+      if (task.agentStatus === AgentStatus.RUNNING) {
+        throw new ConflictException('Task is already running');
+      }
+
+      if (task.agentStatus === AgentStatus.COMPLETED) {
+        throw new BadRequestException('Cannot start a completed task');
+      }
+
+      const updatedTask = await this.prisma.task.update({
+        where: { id },
+        data: { agentStatus: AgentStatus.RUNNING },
+      });
+
+      this.logger.log(`Task started: ${id}`);
+
+      // TODO: Resume or start job processing when QueueModule is implemented (Task 9)
+
+      return updatedTask;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+      this.logger.error(`Failed to start task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async pause(id: string): Promise<Task> {
+    try {
+      const task = await this.findOne(id);
+
+      if (task.agentStatus !== AgentStatus.RUNNING) {
+        throw new ConflictException('Can only pause running tasks');
+      }
+
+      const updatedTask = await this.prisma.task.update({
+        where: { id },
+        data: { agentStatus: AgentStatus.PAUSED },
+      });
+
+      this.logger.log(`Task paused: ${id}`);
+
+      // TODO: Pause job processing when QueueModule is implemented (Task 9)
+
+      return updatedTask;
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ConflictException) {
+        throw error;
+      }
+      this.logger.error(`Failed to pause task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async resume(id: string): Promise<Task> {
+    try {
+      const task = await this.findOne(id);
+
+      if (task.agentStatus !== AgentStatus.PAUSED) {
+        throw new ConflictException('Can only resume paused tasks');
+      }
+
+      const updatedTask = await this.prisma.task.update({
+        where: { id },
+        data: { agentStatus: AgentStatus.RUNNING },
+      });
+
+      this.logger.log(`Task resumed: ${id}`);
+
+      // TODO: Resume job processing when QueueModule is implemented (Task 9)
+
+      return updatedTask;
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ConflictException) {
+        throw error;
+      }
+      this.logger.error(`Failed to resume task: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async moveToStage(id: string, stage: TaskStage): Promise<Task> {
+    try {
+      const task = await this.findOne(id);
+
+      // Validate stage transitions
+      const validTransitions: Record<TaskStage, TaskStage[]> = {
+        [TaskStage.CREATING]: [TaskStage.SPECIFICATION],
+        [TaskStage.SPECIFICATION]: [TaskStage.PLANNING, TaskStage.CREATING],
+        [TaskStage.PLANNING]: [TaskStage.IMPLEMENTATION, TaskStage.SPECIFICATION],
+        [TaskStage.IMPLEMENTATION]: [TaskStage.QA, TaskStage.PLANNING],
+        [TaskStage.QA]: [TaskStage.COMPLETED, TaskStage.IMPLEMENTATION],
+        [TaskStage.COMPLETED]: [],
+      };
+
+      const allowedStages = validTransitions[task.stage as TaskStage] || [];
+
+      if (!allowedStages.includes(stage as TaskStage)) {
+        throw new BadRequestException(
+          `Cannot transition from ${task.stage} to ${stage}. Valid transitions: ${allowedStages.join(', ')}`
+        );
+      }
+
+      const updatedTask = await this.prisma.task.update({
+        where: { id },
+        data: {
+          stage,
+          // Auto-update agent status based on stage
+          agentStatus: stage === TaskStage.COMPLETED ? AgentStatus.COMPLETED : task.agentStatus,
+        },
+      });
+
+      this.logger.log(`Task moved to stage ${stage}: ${id}`);
+
+      // Queue appropriate agent job based on stage
+      const stageToJobType: Record<TaskStage, JobType | null> = {
+        [TaskStage.CREATING]: null,
+        [TaskStage.SPECIFICATION]: JobType.SPEC_AGENT,
+        [TaskStage.PLANNING]: JobType.PLANNER_AGENT,
+        [TaskStage.IMPLEMENTATION]: JobType.CODER_AGENT,
+        [TaskStage.QA]: JobType.QA_REVIEWER_AGENT,
+        [TaskStage.COMPLETED]: null,
+      };
+
+      const jobType = stageToJobType[stage as TaskStage];
+      if (jobType) {
+        await this.queueService.addAgentJob({
+          jobType,
+          projectId: updatedTask.projectId,
+          taskId: updatedTask.id,
+        });
+      }
+
+      return updatedTask;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+      this.logger.error(`Failed to move task to stage: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async executeAction(id: string, action: TaskAction, targetStage?: TaskStage): Promise<Task> {
+    try {
+      switch (action) {
+        case TaskAction.START:
+          return this.start(id);
+        case TaskAction.PAUSE:
+          return this.pause(id);
+        case TaskAction.RESUME:
+          return this.resume(id);
+        case TaskAction.MOVE_TO_STAGE:
+          if (!targetStage) {
+            throw new BadRequestException('targetStage is required for MOVE_TO_STAGE action');
+          }
+          return this.moveToStage(id, targetStage);
+        default:
+          throw new BadRequestException(`Unknown action: ${action}`);
+      }
+    } catch (error) {
+      this.logger.error(`Failed to execute action ${action} on task ${id}: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+}
