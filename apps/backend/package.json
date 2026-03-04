@@ -5,6 +5,8 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main",
+    "worker": "nest build worker.main && node dist/workers/worker.main.js",
+    "worker:dev": "nest start worker.main --watch",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
