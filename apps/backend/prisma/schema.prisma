@@ -8,73 +8,77 @@ datasource db {
 }
 
 model Project {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   name        String
-  path        String   @unique
+  path        String  @unique
   gitUrl      String?
-  isActive    Boolean  @default(false)
-  concurrency Int      @default(2)
+  isActive    Boolean @default(false)
+  concurrency Int     @default(2)
 
-  tasks       Task[]
-  settings    ProjectSettings?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tasks     Task[]
+  settings  ProjectSettings?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 }
 
 model Task {
-  id          String      @id @default(cuid())
-  projectId   String
-  project     Project     @relation(fields: [projectId], references: [id])
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
 
   title       String
   description String?
 
-  stage       String      @default("CREATING")
-  isolation   String      @default("WORKTREE")
-  branch      String?
+  stage     String  @default("CREATING")
+  isolation String  @default("WORKTREE")
+  branch    String?
 
-  spec        String?
-  plan        String?
+  spec           String?
+  plan           String?
   implementation String?
-  qaResult    String?
+  qaResult       String?
 
-  agentStatus String      @default("IDLE")
+  agentStatus String  @default("IDLE")
   workerId    String?
 
-  retryCount  Int         @default(0)
-  lastError   String?
+  retryCount Int     @default(0)
+  lastError  String?
 
-  priority    Int         @default(0)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([projectId])
   @@index([stage])
+  @@index([agentStatus])
+  @@index([priority])
 }
 
 model GlobalSettings {
-  id              String   @id @default("global")
-  maxConcurrency  Int      @default(8)
+  id              String  @id @default("global")
+  maxConcurrency  Int     @default(8)
   defaultProvider String?
 }
 
 model ApiKey {
-  id          String   @id @default(cuid())
-  name        String
-  provider    String
-  endpoint    String?
-  key         String
-  isActive    Boolean  @default(true)
-  isDefault   Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  name      String
+  provider  String
+  endpoint  String?
+  key       String
+  isActive  Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isActive])
 }
 
 model ProjectSettings {
-  id              String   @id @default(cuid())
-  projectId       String   @unique
-  project         Project  @relation(fields: [projectId], references: [id])
-  defaultIsolation String @default("WORKTREE")
-  autoMerge       Boolean  @default(false)
-  qaEnabled       Boolean  @default(true)
-  createdAt       DateTime @default(now())
+  id               String   @id @default(cuid())
+  projectId        String   @unique
+  project          Project  @relation(fields: [projectId], references: [id])
+  defaultIsolation String   @default("WORKTREE")
+  autoMerge        Boolean  @default(false)
+  qaEnabled        Boolean  @default(true)
+  createdAt        DateTime @default(now())
 }
