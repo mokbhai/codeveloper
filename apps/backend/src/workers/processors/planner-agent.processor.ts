@@ -13,7 +13,7 @@ import { TaskStage } from '../../features/tasks/tasks.dto';
  * Handles the processing of PLANNER_AGENT jobs.
  * Breaks down tasks into subtasks with dependencies and queues them for execution.
  */
-@Processor(JobType.PLANNER_AGENT)
+@Processor('agents')
 export class PlannerAgentProcessor {
   private readonly logger = new Logger(PlannerAgentProcessor.name);
   private readonly plannerAgent: PlannerAgent;
@@ -153,13 +153,13 @@ export class PlannerAgentProcessor {
         where: { id: taskId },
         data: {
           plan: result.output,
-          stage: TaskStage.IMPLEMENTATION,
+          stage: TaskStage.CODING,
           agentStatus: 'RUNNING',
         },
       });
 
       this.logger.log(
-        `Task ${taskId} updated with plan and moved to IMPLEMENTATION stage. Created ${createdSubtasks.length} subtasks.`
+        `Task ${taskId} updated with plan and moved to CODING stage. Created ${createdSubtasks.length} subtasks.`
       );
 
       // Queue the first batch of subtasks that have no dependencies

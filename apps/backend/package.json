@@ -5,7 +5,7 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main",
-    "worker": "nest build worker.main && node dist/workers/worker.main.js",
+    "worker": "node dist/workers/worker.main.js",
     "worker:dev": "nest start worker.main --watch",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -21,6 +21,7 @@
     "prisma:reset": "prisma migrate reset"
   },
   "dependencies": {
+    "@codeveloper/types": "workspace:*",
     "@nestjs/bull": "^10.0.1",
     "@nestjs/common": "^10.3.0",
     "@nestjs/config": "^3.1.1",

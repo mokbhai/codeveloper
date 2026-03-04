@@ -9,13 +9,12 @@ class ApiClient {
 
   constructor() {
     this.client = axios.create({
-      baseURL: `${API_URL}/api`,
+      baseURL: API_URL,
       headers: {
         'Content-Type': 'application/json',
       },
     });
 
-    // Add request interceptor for auth if needed
     this.client.interceptors.request.use((config) => {
       const token = localStorage.getItem('auth_token');
       if (token) {
@@ -24,7 +23,6 @@ class ApiClient {
       return config;
     });
 
-    // Add response interceptor for error handling
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
@@ -45,8 +43,8 @@ class ApiClient {
     return response.data;
   }
 
-  async createTask(dto: CreateTaskDto): Promise<Task> {
-    const response = await this.client.post('/tasks', dto);
+  async createTask(projectId: string, dto: CreateTaskDto): Promise<Task> {
+    const response = await this.client.post(`/projects/${projectId}/tasks`, dto);
     return response.data;
   }
 
@@ -57,6 +55,11 @@ class ApiClient {
 
   async deleteTask(taskId: string): Promise<void> {
     await this.client.delete(`/tasks/${taskId}`);
+  }
+
+  async moveTask(taskId: string, stage: string): Promise<Task> {
+    const response = await this.client.patch(`/tasks/${taskId}/stage`, { stage });
+    return response.data;
   }
 
   // Project endpoints
@@ -70,7 +73,7 @@ class ApiClient {
     return response.data;
   }
 
-  async createProject(dto: any): Promise<any> {
+  async createProject(dto: { name: string; path: string; gitUrl?: string; concurrency?: number }): Promise<any> {
     const response = await this.client.post('/projects', dto);
     return response.data;
   }
@@ -82,6 +85,21 @@ class ApiClient {
 
   async deleteProject(projectId: string): Promise<void> {
     await this.client.delete(`/projects/${projectId}`);
+  }
+
+  // API Keys endpoints
+  async getApiKeys(): Promise<any[]> {
+    const response = await this.client.get('/api-keys');
+    return response.data;
+  }
+
+  async createApiKey(dto: { name: string; provider: string; key: string; endpoint?: string }): Promise<any> {
+    const response = await this.client.post('/api-keys', dto);
+    return response.data;
+  }
+
+  async deleteApiKey(id: string): Promise<void> {
+    await this.client.delete(`/api-keys/${id}`);
   }
 }
 

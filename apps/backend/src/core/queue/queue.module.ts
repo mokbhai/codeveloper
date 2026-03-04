@@ -4,7 +4,6 @@ import { ConfigService } from '@nestjs/config';
 import { QueueService } from './queue.service';
 import { LoggerService } from '../logging/logger.service';
 
-export * from './interfaces';
 export * from './queue.service';
 
 /**

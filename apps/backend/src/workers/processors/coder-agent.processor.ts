@@ -24,7 +24,7 @@ interface CoderAgentJobData extends AgentJobData {
  * Processor for Coder Agent jobs
  * Handles implementation of code changes in isolated worktrees
  */
-@Processor(JobType.CODER_AGENT)
+@Processor('agents')
 export class CoderAgentProcessor {
   private readonly logger = new Logger(CoderAgentProcessor.name);
   private readonly loggerService: LoggerService;

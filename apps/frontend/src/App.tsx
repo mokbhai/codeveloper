@@ -5,6 +5,7 @@ import { Notifications } from '@mantine/notifications';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import { Kanban } from './pages/Kanban';
+import { Settings } from './pages/Settings';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const queryClient = new QueryClient({
@@ -25,8 +26,9 @@ function App() {
             <Routes>
               <Route path="/" element={<Kanban />} />
               <Route path="/kanban" element={<Kanban />} />
+              <Route path="/settings" element={<Settings />} />
             </Routes>
-            <Notifications />
+            <Notifications position="top-right" />
           </BrowserRouter>
         </MantineProvider>
       </QueryClientProvider>

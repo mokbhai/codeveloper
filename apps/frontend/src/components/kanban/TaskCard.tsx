@@ -4,9 +4,10 @@ import {
   Group,
   Stack,
   Text,
-  Title,
   ActionIcon,
   Tooltip,
+  Box,
+  Flex,
 } from '@mantine/core';
 import { IconTrash, IconEdit, IconPlayerPlay, IconRefresh } from '@tabler/icons-react';
 import type { Task, TaskStage, AgentStatus } from '@codeveloper/types';
@@ -66,145 +67,162 @@ export function TaskCard({ task, onDelete, onEdit, onStart, onRetry }: TaskCardP
 
   return (
     <Card
-      shadow="sm"
       padding="sm"
       radius="md"
-      withBorder
       style={{
-        cursor: 'pointer',
-        transition: 'all 0.2s',
-        borderColor: hasError ? 'var(--mantine-color-red-5)' : undefined,
+        background: 'var(--bg-elevated)',
+        border: hasError ? '1px solid var(--accent-red)' : '1px solid var(--border-default)',
+        cursor: 'grab',
+        transition: 'all 0.15s ease',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.boxShadow = 'var(--mantine-shadow-md)';
+        e.currentTarget.style.borderColor = 'var(--border-strong)';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = 'var(--mantine-shadow-sm)';
+        e.currentTarget.style.borderColor = hasError ? 'var(--accent-red)' : 'var(--border-default)';
       }}
     >
       <Stack gap="xs">
-        {/* Header with title and actions */}
-        <Group justify="space-between" wrap="nowrap">
-          <Title order={6} lineClamp={1} style={{ flex: 1 }}>
+        {/* Header */}
+        <Flex justify="space-between" align="flex-start" gap="xs">
+          <Text
+            size="sm"
+            fw={600}
+            c="var(--text-primary)"
+            lineClamp={2}
+            style={{ flex: 1 }}
+          >
             {task.title}
-          </Title>
-          <Group gap={4}>
+          </Text>
+          <Flex gap={4}>
             {canStart && onStart && (
-              <Tooltip label="Start Task">
+              <Tooltip label="Start" position="top">
                 <ActionIcon
-                  size="sm"
+                  size={22}
+                  variant="subtle"
                   color="green"
-                  variant="light"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onStart(task.id);
-                  }}
+                  onClick={(e) => { e.stopPropagation(); onStart(task.id); }}
+                  styles={{ root: { '&:hover': { background: 'var(--bg-hover)' } } }}
                 >
-                  <IconPlayerPlay size={14} />
+                  <IconPlayerPlay size={12} />
                 </ActionIcon>
               </Tooltip>
             )}
             {canRetry && onRetry && (
-              <Tooltip label="Retry Task">
+              <Tooltip label="Retry" position="top">
                 <ActionIcon
-                  size="sm"
+                  size={22}
+                  variant="subtle"
                   color="orange"
-                  variant="light"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRetry(task.id);
-                  }}
+                  onClick={(e) => { e.stopPropagation(); onRetry(task.id); }}
+                  styles={{ root: { '&:hover': { background: 'var(--bg-hover)' } } }}
                 >
-                  <IconRefresh size={14} />
+                  <IconRefresh size={12} />
                 </ActionIcon>
               </Tooltip>
             )}
             {onEdit && (
-              <Tooltip label="Edit Task">
+              <Tooltip label="Edit" position="top">
                 <ActionIcon
-                  size="sm"
+                  size={22}
+                  variant="subtle"
                   color="blue"
-                  variant="light"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(task);
-                  }}
+                  onClick={(e) => { e.stopPropagation(); onEdit(task); }}
+                  styles={{ root: { '&:hover': { background: 'var(--bg-hover)' } } }}
                 >
-                  <IconEdit size={14} />
+                  <IconEdit size={12} />
                 </ActionIcon>
               </Tooltip>
             )}
             {onDelete && (
-              <Tooltip label="Delete Task">
+              <Tooltip label="Delete" position="top">
                 <ActionIcon
-                  size="sm"
+                  size={22}
+                  variant="subtle"
                   color="red"
-                  variant="light"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(task.id);
-                  }}
+                  onClick={(e) => { e.stopPropagation(); onDelete(task.id); }}
+                  styles={{ root: { '&:hover': { background: 'var(--bg-hover)' } } }}
                 >
-                  <IconTrash size={14} />
+                  <IconTrash size={12} />
                 </ActionIcon>
               </Tooltip>
             )}
-          </Group>
-        </Group>
+          </Flex>
+        </Flex>
 
         {/* Description */}
         {task.description && (
-          <Text size="sm" c="dimmed" lineClamp={2}>
+          <Text size="xs" c="var(--text-secondary)" lineClamp={2}>
             {task.description}
           </Text>
         )}
 
         {/* Badges */}
-        <Group gap="xs" wrap="wrap">
-          <Badge color={stageColors[task.stage]} variant="light" size="sm">
+        <Flex gap="xs" wrap="wrap">
+          <Badge
+            color={stageColors[task.stage]}
+            variant="light"
+            size="xs"
+            styles={{
+              root: { fontWeight: 500 },
+            }}
+          >
             {stageLabels[task.stage]}
           </Badge>
-          <Badge color={agentStatusColors[task.agentStatus]} variant="light" size="sm">
+          <Badge
+            color={agentStatusColors[task.agentStatus]}
+            variant="light"
+            size="xs"
+            styles={{
+              root: { fontWeight: 500 },
+            }}
+          >
             {agentStatusLabels[task.agentStatus]}
           </Badge>
-          {task.isolation === 'WORKTREE' && (
-            <Badge color="grape" variant="light" size="sm">
-              Worktree
+          {task.priority > 0 && (
+            <Badge
+              variant="outline"
+              size="xs"
+              styles={{
+                root: { borderColor: 'var(--border-strong)', color: 'var(--text-tertiary)' },
+              }}
+            >
+              P{task.priority}
             </Badge>
           )}
+        </Flex>
+
+        {/* Error */}
+        {hasError && (
+          <Text size="xs" c="var(--accent-red)" lineClamp={2} fw={500}>
+            {task.lastError}
+          </Text>
+        )}
+
+        {/* Footer */}
+        <Flex justify="space-between" align="center">
+          <Text size="xs" c="var(--text-tertiary)">
+            {new Date(task.updatedAt).toLocaleDateString()}
+          </Text>
           {task.branch && (
-            <Badge color="pink" variant="outline" size="sm">
+            <Badge
+              variant="outline"
+              size="xs"
+              styles={{
+                root: {
+                  borderColor: 'var(--accent-purple)',
+                  color: 'var(--accent-purple)',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: '10px',
+                },
+              }}
+            >
               {task.branch}
             </Badge>
           )}
-        </Group>
-
-        {/* Error message */}
-        {hasError && (
-          <Text size="xs" c="red" lineClamp={2}>
-            Error: {task.lastError}
-          </Text>
-        )}
-
-        {/* Footer with metadata */}
-        <Group justify="space-between">
-          <Text size="xs" c="dimmed">
-            Priority: {task.priority}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {new Date(task.updatedAt).toLocaleDateString()}
-          </Text>
-        </Group>
-
-        {/* Subtasks progress */}
-        {task.plan?.subtasks && task.plan.subtasks.length > 0 && (
-          <Text size="xs" c="dimmed">
-            {task.plan.subtasks.filter((s) => s.status === 'completed').length} /{' '}
-            {task.plan.subtasks.length} subtasks
-          </Text>
-        )}
+        </Flex>
       </Stack>
     </Card>
   );

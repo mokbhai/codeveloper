@@ -1,0 +1,82 @@
+node:internal/modules/cjs/loader:1458
+  throw err;
+  ^
+
+Error: Cannot find module './interfaces'
+Require stack:
+- /Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/core/queue/queue.module.js
+- /Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/app.module.js
+- /Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/main.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1455:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1065:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1070:22)
+    at Module._load (node:internal/modules/cjs/loader:1241:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1555:12)
+    at require (node:internal/modules/helpers:190:16)
+    at Object.<anonymous> (/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/core/queue/queue.module.js:29:14)
+    at Module._compile (node:internal/modules/cjs/loader:1811:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1951:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/core/queue/queue.module.js',
+    '/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/app.module.js',
+    '/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/main.js'
+  ]
+}
+
+Node.js v25.7.0
+node:internal/modules/cjs/loader:1458
+  throw err;
+  ^
+
+Error: Cannot find module './interfaces'
+Require stack:
+- /Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/core/queue/queue.module.js
+- /Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/app.module.js
+- /Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/main.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1455:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1065:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1070:22)
+    at Module._load (node:internal/modules/cjs/loader:1241:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1555:12)
+    at require (node:internal/modules/helpers:190:16)
+    at Object.<anonymous> (/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/core/queue/queue.module.js:29:14)
+    at Module._compile (node:internal/modules/cjs/loader:1811:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1951:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/core/queue/queue.module.js',
+    '/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/app.module.js',
+    '/Users/mokshitjain/Codes/Self/cowork/apps/backend/dist/main.js'
+  ]
+}
+
+Node.js v25.7.0
+[31m[Nest] 98002  - [39m04/03/2026, 11:50:44 am [31m  ERROR[39m [38;5;3m[BullModule] [39m[31mNo Queue was found with the given name (planner_agent). Check your configuration.[39m
+[31m[Nest] 98002  - [39m04/03/2026, 11:50:44 am [31m  ERROR[39m [38;5;3m[BullModule] [39m[31mNo Queue was found with the given name (planner_agent). Check your configuration.[39m
+[31m[Nest] 98002  - [39m04/03/2026, 11:50:44 am [31m  ERROR[39m [38;5;3m[WorkerBootstrap] [39m[31mFailed to initialize worker process[39m
+Error: Nest could not find BullQueue_planner_agent element (this provider does not exist in the current context)
+    at InstanceLinksHost.get (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/injector/instance-links-host.js:15:19)
+    at ModuleRef.find (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/injector/abstract-instance-resolver.js:8:60)
+    at ModuleRef.get (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/injector/module.js:394:29)
+    at BullExplorer.getQueue (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:64:35)
+    at /Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:49:36
+    at Array.forEach (<anonymous>)
+    at BullExplorer.explore (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:41:19)
+    at BullExplorer.onModuleInit (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:20:14)
+    at MapIterator.iteratee (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/hooks/on-module-init.hook.js:22:43)
+    at MapIterator.next (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/iterare@1.2.1/node_modules/iterare/lib/map.js:13:39)
+[31m[Nest] 98002  - [39m04/03/2026, 11:50:44 am [31m  ERROR[39m [38;5;3m[WorkerBootstrap] [39m[31mFailed to initialize worker process[39m
+Error: Nest could not find BullQueue_planner_agent element (this provider does not exist in the current context)
+    at InstanceLinksHost.get (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/injector/instance-links-host.js:15:19)
+    at ModuleRef.find (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/injector/abstract-instance-resolver.js:8:60)
+    at ModuleRef.get (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/injector/module.js:394:29)
+    at BullExplorer.getQueue (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:64:35)
+    at /Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:49:36
+    at Array.forEach (<anonymous>)
+    at BullExplorer.explore (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:41:19)
+    at BullExplorer.onModuleInit (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+bull@10.2.3_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.14_f6e88a68d8200fafae5ee0f168975d3c/node_modules/@nestjs/bull/dist/bull.explorer.js:20:14)
+    at MapIterator.iteratee (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/@nestjs+core@10.4.22_@nestjs+common@10.4.22_class-transformer@0.5.1_class-validator@0.1_23bb31028a62d4e08458c3b53296d643/node_modules/@nestjs/core/hooks/on-module-init.hook.js:22:43)
+    at MapIterator.next (/Users/mokshitjain/Codes/Self/cowork/node_modules/.pnpm/iterare@1.2.1/node_modules/iterare/lib/map.js:13:39)

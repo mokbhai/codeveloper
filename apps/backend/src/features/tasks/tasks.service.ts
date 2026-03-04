@@ -37,6 +37,11 @@ export class TasksService {
 
   async create(createTaskDto: CreateTaskDto): Promise<Task> {
     try {
+      // Ensure projectId is provided (required by Prisma)
+      if (!createTaskDto.projectId) {
+        throw new BadRequestException('projectId is required');
+      }
+
       // Verify project exists
       const project = await this.prisma.project.findUnique({
         where: { id: createTaskDto.projectId },
@@ -234,11 +239,13 @@ export class TasksService {
       // Queue the appropriate agent job based on the current stage
       const stageToJobType: Record<TaskStage, JobType | null> = {
         [TaskStage.CREATING]: null,
-        [TaskStage.SPECIFICATION]: JobType.SPEC_AGENT,
+        [TaskStage.BACKLOG]: null,
         [TaskStage.PLANNING]: JobType.PLANNER_AGENT,
-        [TaskStage.IMPLEMENTATION]: JobType.CODER_AGENT,
-        [TaskStage.QA]: JobType.QA_REVIEWER_AGENT,
+        [TaskStage.CODING]: JobType.CODER_AGENT,
+        [TaskStage.REVIEW]: JobType.QA_REVIEWER_AGENT,
+        [TaskStage.HUMAN]: null,
         [TaskStage.COMPLETED]: null,
+        [TaskStage.ARCHIVED]: null,
       };
 
       const jobType = stageToJobType[task.stage as TaskStage];
@@ -343,12 +350,14 @@ export class TasksService {
 
       // Validate stage transitions
       const validTransitions: Record<TaskStage, TaskStage[]> = {
-        [TaskStage.CREATING]: [TaskStage.SPECIFICATION],
-        [TaskStage.SPECIFICATION]: [TaskStage.PLANNING, TaskStage.CREATING],
-        [TaskStage.PLANNING]: [TaskStage.IMPLEMENTATION, TaskStage.SPECIFICATION],
-        [TaskStage.IMPLEMENTATION]: [TaskStage.QA, TaskStage.PLANNING],
-        [TaskStage.QA]: [TaskStage.COMPLETED, TaskStage.IMPLEMENTATION],
-        [TaskStage.COMPLETED]: [],
+        [TaskStage.CREATING]: [TaskStage.BACKLOG, TaskStage.PLANNING],
+        [TaskStage.BACKLOG]: [TaskStage.PLANNING, TaskStage.ARCHIVED],
+        [TaskStage.PLANNING]: [TaskStage.CODING, TaskStage.BACKLOG],
+        [TaskStage.CODING]: [TaskStage.REVIEW, TaskStage.PLANNING, TaskStage.HUMAN],
+        [TaskStage.REVIEW]: [TaskStage.CODING, TaskStage.HUMAN, TaskStage.COMPLETED],
+        [TaskStage.HUMAN]: [TaskStage.BACKLOG, TaskStage.PLANNING, TaskStage.CODING, TaskStage.REVIEW, TaskStage.COMPLETED],
+        [TaskStage.COMPLETED]: [TaskStage.ARCHIVED],
+        [TaskStage.ARCHIVED]: [],
       };
 
       const allowedStages = validTransitions[task.stage as TaskStage] || [];
@@ -382,11 +391,13 @@ export class TasksService {
       // Queue appropriate agent job based on stage
       const stageToJobType: Record<TaskStage, JobType | null> = {
         [TaskStage.CREATING]: null,
-        [TaskStage.SPECIFICATION]: JobType.SPEC_AGENT,
+        [TaskStage.BACKLOG]: null,
         [TaskStage.PLANNING]: JobType.PLANNER_AGENT,
-        [TaskStage.IMPLEMENTATION]: JobType.CODER_AGENT,
-        [TaskStage.QA]: JobType.QA_REVIEWER_AGENT,
+        [TaskStage.CODING]: JobType.CODER_AGENT,
+        [TaskStage.REVIEW]: JobType.QA_REVIEWER_AGENT,
+        [TaskStage.HUMAN]: null,
         [TaskStage.COMPLETED]: null,
+        [TaskStage.ARCHIVED]: null,
       };
 
       const jobType = stageToJobType[stage as TaskStage];

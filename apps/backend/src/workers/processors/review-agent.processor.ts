@@ -24,7 +24,7 @@ interface ReviewAgentJobData extends AgentJobData {
  * Processor for Review Agent jobs
  * Reviews code changes and provides feedback
  */
-@Processor(JobType.REVIEW_AGENT)
+@Processor('agents')
 export class ReviewAgentProcessor {
   private readonly logger = new Logger(ReviewAgentProcessor.name);
   private readonly loggerService: LoggerService;

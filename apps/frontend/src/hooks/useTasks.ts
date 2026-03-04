@@ -150,7 +150,10 @@ export function useTasks(projectId: string | undefined) {
 
   // Create task mutation
   const createTask = useMutation({
-    mutationFn: (dto: CreateTaskDto) => apiClient.createTask(dto),
+    mutationFn: (dto: CreateTaskDto) => {
+      if (!projectId) throw new Error('Project ID is required');
+      return apiClient.createTask(projectId, dto);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['tasks', projectId],
