@@ -231,7 +231,25 @@ export class TasksService {
         timestamp: new Date(),
       } as AgentStatusChangedPayload);
 
-      // TODO: Resume or start job processing when QueueModule is implemented (Task 9)
+      // Queue the appropriate agent job based on the current stage
+      const stageToJobType: Record<TaskStage, JobType | null> = {
+        [TaskStage.CREATING]: null,
+        [TaskStage.SPECIFICATION]: JobType.SPEC_AGENT,
+        [TaskStage.PLANNING]: JobType.PLANNER_AGENT,
+        [TaskStage.IMPLEMENTATION]: JobType.CODER_AGENT,
+        [TaskStage.QA]: JobType.QA_REVIEWER_AGENT,
+        [TaskStage.COMPLETED]: null,
+      };
+
+      const jobType = stageToJobType[task.stage as TaskStage];
+      if (jobType) {
+        await this.queueService.addAgentJob({
+          jobType,
+          projectId: updatedTask.projectId,
+          taskId: updatedTask.id,
+        });
+        this.logger.log(`Queued ${jobType} job for task ${id}`);
+      }
 
       return updatedTask;
     } catch (error) {

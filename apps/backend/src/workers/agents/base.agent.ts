@@ -33,12 +33,11 @@ export abstract class BaseAgent {
     const startTime = Date.now();
 
     try {
-      // Default implementation - subclasses can override to load from files
+      // Default implementation - delegates to abstract getPromptTemplate
       this.logger.debug(`Loading prompt template: ${templateName}`);
 
-      // This is a placeholder - actual implementation would load from files
-      // Subclasses should override this method
-      const template = this.getPromptTemplate(templateName);
+      // Call the abstract method which subclasses must implement
+      const template = await this.getPromptTemplate(templateName);
 
       const loadTime = Date.now() - startTime;
       this.logger.debug(`Prompt loaded in ${loadTime}ms`, { templateName });
@@ -134,5 +133,5 @@ export abstract class BaseAgent {
    * @param templateName - Name of the template
    * @returns The template string
    */
-  protected abstract getPromptTemplate(templateName: string): string;
+  protected abstract getPromptTemplate(templateName: string): Promise<string>;
 }

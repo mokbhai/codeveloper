@@ -48,9 +48,38 @@ model Task {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  subtasks Subtask[]
+
   @@index([projectId])
   @@index([stage])
   @@index([agentStatus])
+  @@index([priority])
+}
+
+model Subtask {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id])
+
+  title       String
+  description String?
+  subject     String
+  activeForm  String
+
+  status String @default("PENDING")
+
+  blockedBy  String @default("[]")
+  blocks     String @default("[]")
+
+  codeContext String?
+  result      String?
+
+  priority Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+  @@index([status])
   @@index([priority])
 }
 
