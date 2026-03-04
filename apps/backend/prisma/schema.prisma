@@ -99,7 +99,7 @@ model ApiKey {
   isDefault Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  @@index([isActive])
+  @@index([provider, isActive, isDefault])
 }
 
 model ProjectSettings {
