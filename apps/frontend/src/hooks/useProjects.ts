@@ -1,14 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../lib/api';
 import type { Project } from '@codeveloper/types';
 
-// TODO: Implement actual API call in Task 17 when API client is set up
-// For now, this is a stub to allow the layout components to work
 export function useProjects() {
-  return useQuery<Project[]>({
+  const {
+    data: projects = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['projects'],
-    queryFn: async () => {
-      // Placeholder - will be replaced with actual API call
-      return [];
-    },
+    queryFn: () => apiClient.getProjects(),
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
+
+  return {
+    projects: projects as Project[],
+    isLoading,
+    error,
+    refetch,
+  };
 }
