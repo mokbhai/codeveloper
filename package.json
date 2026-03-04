@@ -7,7 +7,7 @@
     "build": "pnpm --filter backend build && pnpm --filter frontend build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
-    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules"
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules dist build apps/*/dist packages/*/dist apps/*/build packages/*/build"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
@@ -15,6 +15,7 @@
     "prettier": "^3.2.0",
     "eslint": "^8.56.0"
   },
+  "packageManager": "pnpm@10.30.3",
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=8.0.0"

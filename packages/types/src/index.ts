@@ -1,4 +1,4 @@
-// Shared utilities and types for the cowork monorepo
+// Shared types for the CoDeveloper monorepo
 
 // Example shared type
 export interface User {
