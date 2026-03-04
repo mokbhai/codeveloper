@@ -104,7 +104,7 @@ export class ApiKeysService {
 
       // If this is being set as default, unset any existing default for the provider
       if (updateApiKeyDto.isDefault === true) {
-        await this.unsetDefaultForProvider(updateApiKeyDto.provider ?? currentKey.provider);
+        await this.unsetDefaultForProvider(updateApiKeyDto.provider ?? currentKey?.provider ?? '');
       }
 
       const apiKey = await this.prisma.apiKey.update({
