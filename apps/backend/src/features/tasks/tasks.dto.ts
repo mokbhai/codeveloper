@@ -7,29 +7,13 @@ import {
   IsEnum,
   IsNotEmpty,
 } from 'class-validator';
+import { TaskStage, IsolationMode, AgentStatus } from '@codeveloper/types';
 
-export enum TaskStage {
-  CREATING = 'CREATING',
-  SPECIFICATION = 'SPECIFICATION',
-  PLANNING = 'PLANNING',
-  IMPLEMENTATION = 'IMPLEMENTATION',
-  QA = 'QA',
-  COMPLETED = 'COMPLETED',
-}
+// Re-export types from the shared package for convenience
+export { TaskStage, IsolationMode, AgentStatus } from '@codeveloper/types';
 
-export enum TaskIsolation {
-  WORKTREE = 'WORKTREE',
-  BRANCH = 'BRANCH',
-  FORK = 'FORK',
-}
-
-export enum AgentStatus {
-  IDLE = 'IDLE',
-  RUNNING = 'RUNNING',
-  PAUSED = 'PAUSED',
-  ERROR = 'ERROR',
-  COMPLETED = 'COMPLETED',
-}
+// Legacy alias for backward compatibility
+export const TaskIsolation = IsolationMode;
 
 export enum TaskAction {
   START = 'START',
@@ -51,9 +35,9 @@ export class CreateTaskDto {
   @IsNotEmpty()
   projectId: string;
 
-  @IsEnum(TaskIsolation)
+  @IsEnum(IsolationMode)
   @IsOptional()
-  isolation?: TaskIsolation;
+  isolation?: IsolationMode;
 
   @IsInt()
   @IsOptional()
