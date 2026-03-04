@@ -9,3 +9,6 @@ export * from './agent';
 
 // API-related types
 export * from './api';
+
+// WebSocket-related types
+export * from './websocket';
