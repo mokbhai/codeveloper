@@ -2,12 +2,16 @@ import { Injectable, NotFoundException, Logger, ConflictException } from '@nestj
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { CreateProjectDto, UpdateProjectDto } from './projects.dto';
 import { Project } from '@prisma/client';
+import { WebsocketGateway } from '../websocket/websocket.gateway';
 
 @Injectable()
 export class ProjectsService {
   private readonly logger = new Logger(ProjectsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly websocketGateway: WebsocketGateway,
+  ) {}
 
   async create(createProjectDto: CreateProjectDto): Promise<Project> {
     try {

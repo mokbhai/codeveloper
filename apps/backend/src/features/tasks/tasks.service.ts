@@ -16,6 +16,14 @@ import {
   TaskAction,
 } from './tasks.dto';
 import { Task } from '@prisma/client';
+import { WebsocketGateway } from '../websocket/websocket.gateway';
+import {
+  TaskUpdatePayload,
+  TaskCreatedPayload,
+  TaskDeletedPayload,
+  TaskStageChangedPayload,
+  AgentStatusChangedPayload,
+} from '../websocket/interfaces';
 
 @Injectable()
 export class TasksService {
@@ -24,6 +32,7 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly queueService: QueueService,
+    private readonly websocketGateway: WebsocketGateway,
   ) {}
 
   async create(createTaskDto: CreateTaskDto): Promise<Task> {
@@ -50,6 +59,17 @@ export class TasksService {
       });
 
       this.logger.log(`Task created with ID: ${task.id}`);
+
+      // Broadcast task created event
+      this.websocketGateway.broadcastTaskCreated({
+        taskId: task.id,
+        projectId: task.projectId,
+        title: task.title,
+        description: task.description || undefined,
+        stage: task.stage as TaskStage,
+        priority: task.priority,
+        createdAt: task.createdAt,
+      } as TaskCreatedPayload);
 
       // Queue Spec Agent job
       await this.queueService.addAgentJob({
@@ -129,6 +149,17 @@ export class TasksService {
       });
 
       this.logger.log(`Task updated: ${id}`);
+
+      // Broadcast task update event
+      this.websocketGateway.broadcastTaskUpdate({
+        taskId: id,
+        projectId: task.projectId,
+        update: {
+          ...updateTaskDto,
+          updatedAt: new Date(),
+        },
+      } as TaskUpdatePayload);
+
       return task;
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof BadRequestException) {
@@ -154,6 +185,14 @@ export class TasksService {
       });
 
       this.logger.log(`Task deleted: ${id}`);
+
+      // Broadcast task deleted event
+      this.websocketGateway.broadcastTaskDeleted({
+        taskId: id,
+        projectId: deletedTask.projectId,
+        deletedAt: new Date(),
+      } as TaskDeletedPayload);
+
       return deletedTask;
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof ConflictException) {
@@ -182,6 +221,15 @@ export class TasksService {
       });
 
       this.logger.log(`Task started: ${id}`);
+
+      // Broadcast agent status change
+      this.websocketGateway.broadcastAgentStatusChanged({
+        taskId: id,
+        projectId: updatedTask.projectId,
+        previousStatus: task.agentStatus,
+        newStatus: AgentStatus.RUNNING,
+        timestamp: new Date(),
+      } as AgentStatusChangedPayload);
 
       // TODO: Resume or start job processing when QueueModule is implemented (Task 9)
 
@@ -214,6 +262,15 @@ export class TasksService {
 
       this.logger.log(`Task paused: ${id}`);
 
+      // Broadcast agent status change
+      this.websocketGateway.broadcastAgentStatusChanged({
+        taskId: id,
+        projectId: updatedTask.projectId,
+        previousStatus: task.agentStatus,
+        newStatus: AgentStatus.PAUSED,
+        timestamp: new Date(),
+      } as AgentStatusChangedPayload);
+
       // TODO: Pause job processing when QueueModule is implemented (Task 9)
 
       return updatedTask;
@@ -240,6 +297,15 @@ export class TasksService {
       });
 
       this.logger.log(`Task resumed: ${id}`);
+
+      // Broadcast agent status change
+      this.websocketGateway.broadcastAgentStatusChanged({
+        taskId: id,
+        projectId: updatedTask.projectId,
+        previousStatus: task.agentStatus,
+        newStatus: AgentStatus.RUNNING,
+        timestamp: new Date(),
+      } as AgentStatusChangedPayload);
 
       // TODO: Resume job processing when QueueModule is implemented (Task 9)
 
@@ -285,6 +351,15 @@ export class TasksService {
       });
 
       this.logger.log(`Task moved to stage ${stage}: ${id}`);
+
+      // Broadcast task stage change
+      this.websocketGateway.broadcastTaskStageChanged({
+        taskId: id,
+        projectId: updatedTask.projectId,
+        previousStage: task.stage,
+        newStage: stage,
+        timestamp: new Date(),
+      } as TaskStageChangedPayload);
 
       // Queue appropriate agent job based on stage
       const stageToJobType: Record<TaskStage, JobType | null> = {
