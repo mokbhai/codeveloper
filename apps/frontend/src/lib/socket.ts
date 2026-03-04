@@ -16,7 +16,7 @@ const SocketEvent = {
   ERROR: 'error',
 } as const;
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3000';
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001';
 
 export class SocketClient {
   private socket: Socket | null = null;
