@@ -1,16 +1,11 @@
-// Shared types for the CoDeveloper monorepo
+// Task-related types
+export * from './task';
 
-// Example shared type
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-}
+// Project-related types
+export * from './project';
 
-// Example shared utility
-export function formatDate(date: Date): string {
-  return date.toISOString().split('T')[0];
-}
+// Agent-related types
+export * from './agent';
 
-// Example shared constant
-export const API_VERSION = 'v1';
+// API-related types
+export * from './api';
