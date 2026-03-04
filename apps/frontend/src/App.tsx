@@ -5,6 +5,7 @@ import { Notifications } from '@mantine/notifications';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import { Kanban } from './pages/Kanban';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,17 +18,19 @@ const queryClient = new QueryClient({
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <MantineProvider defaultColorScheme="light">
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Kanban />} />
-            <Route path="/kanban" element={<Kanban />} />
-          </Routes>
-          <Notifications />
-        </BrowserRouter>
-      </MantineProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <MantineProvider defaultColorScheme="light">
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Kanban />} />
+              <Route path="/kanban" element={<Kanban />} />
+            </Routes>
+            <Notifications />
+          </BrowserRouter>
+        </MantineProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
