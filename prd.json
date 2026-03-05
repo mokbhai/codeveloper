@@ -346,7 +346,7 @@
         "WebSocket hook for real-time updates"
       ],
       "priority": 17,
-      "passes": false,
+      "passes": true,
       "notes": "Core frontend infrastructure",
       "dependencies": ["E6-1"],
       "canRunInParallel": false,
