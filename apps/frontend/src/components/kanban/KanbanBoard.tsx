@@ -10,6 +10,7 @@ import {
   type DragStartEvent,
   type DragEndEvent,
   type DragOverEvent,
+  type UniqueIdentifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -36,6 +37,21 @@ const COLUMNS: Array<{ stage: TaskStage; label: string; color: string }> = [
   { stage: 'COMPLETED' as TaskStage, label: 'Completed', color: 'green' },
   { stage: 'ARCHIVED' as TaskStage, label: 'Archived', color: 'dark' },
 ];
+
+const COLUMN_COLORS: Record<string, string> = {
+  blue: 'var(--accent-blue)',
+  gray: 'var(--text-tertiary)',
+  cyan: '#00bcd4',
+  indigo: '#7c4dff',
+  violet: '#aa00ff',
+  orange: 'var(--accent-orange)',
+  green: 'var(--accent-green)',
+  dark: 'var(--text-tertiary)',
+};
+
+const getColumnColor = (colorName: string): string => {
+  return COLUMN_COLORS[colorName] ?? COLUMN_COLORS.gray;
+};
 
 export function KanbanBoard({ projectId }: KanbanBoardProps) {
   const { tasks, moveTask, deleteTask } = useTasks(projectId);
@@ -128,9 +144,7 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
 
   const handleDelete = useCallback(
     (taskId: string) => {
-      if (window.confirm('Are you sure you want to delete this task?')) {
-        deleteTask(taskId);
-      }
+      deleteTask(taskId);
     },
     [deleteTask]
   );
@@ -195,22 +209,7 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
                         width: '8px',
                         height: '8px',
                         borderRadius: '50%',
-                        background:
-                          column.color === 'blue'
-                            ? 'var(--accent-blue)'
-                            : column.color === 'gray'
-                              ? 'var(--text-tertiary)'
-                              : column.color === 'cyan'
-                                ? '#00bcd4'
-                                : column.color === 'indigo'
-                                  ? '#7c4dff'
-                                  : column.color === 'violet'
-                                    ? '#aa00ff'
-                                    : column.color === 'orange'
-                                      ? 'var(--accent-orange)'
-                                      : column.color === 'green'
-                                        ? 'var(--accent-green)'
-                                        : 'var(--text-tertiary)',
+                        background: getColumnColor(column.color),
                       }}
                     />
                     <Text size="sm" fw={600} c="var(--text-secondary)">

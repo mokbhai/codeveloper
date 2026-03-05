@@ -10,11 +10,25 @@ import {
 } from './interfaces';
 
 /**
+ * Audit log entry for tracking destructive operations
+ */
+export interface AuditLogEntry {
+  action: string;
+  jobId?: string;
+  userId?: string;
+  timestamp: Date;
+  details?: Record<string, unknown>;
+}
+
+/**
  * Service for managing BullMQ queues for agent jobs.
  * Provides methods to add, monitor, and manage jobs across different agent types.
  */
 @Injectable()
 export class QueueService implements OnModuleInit, OnModuleDestroy {
+  private readonly auditLog: AuditLogEntry[] = [];
+  private readonly maxAuditLogSize = 1000;
+
   constructor(
     @InjectQueue('agents') private readonly agentsQueue: Queue,
     private readonly logger: LoggerService,
@@ -351,10 +365,61 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
    * Use with caution - this cannot be undone.
    *
    * @param count - Optional: Upper limit for the number of jobs to remove (default: 1000)
+   * @param confirmed - Must be true to actually execute (prevents accidental data loss)
+   * @throws Error if confirmed is not true
    */
-  async obliterateQueue(count = 1000): Promise<void> {
+  async obliterateQueue(count = 1000, confirmed = false): Promise<void> {
+    if (!confirmed) {
+      throw new Error('obliterateQueue must be called with confirmed=true to prevent accidental data loss');
+    }
+
+    const stats = await this.getQueueStats();
+    const totalJobs = Object.values(stats).reduce((a, b) => a + b, 0);
+
     await this.agentsQueue.obliterate({ force: true, count });
-    this.logger.warn(`Queue obliterated (removed up to ${count} jobs)`, { count });
+
+    this.logAudit('OBLITERATE_QUEUE', {
+      previousStats: stats,
+      totalJobsRemoved: totalJobs,
+      maxCount: count,
+    });
+
+    this.logger.warn(`Queue obliterated (removed up to ${count} jobs)`, { count, previousStats: stats });
+  }
+
+  /**
+   * Log an audit event for destructive operations.
+   *
+   * @param action - The action being performed
+   * @param details - Optional details about the action
+   * @param jobId - Optional job ID if relevant
+   */
+  logAudit(action: string, details?: Record<string, unknown>, jobId?: string): void {
+    const entry: AuditLogEntry = {
+      action,
+      jobId,
+      timestamp: new Date(),
+      details,
+    };
+
+    this.auditLog.push(entry);
+
+    // Keep audit log bounded
+    if (this.auditLog.length > this.maxAuditLogSize) {
+      this.auditLog.shift();
+    }
+
+    this.logger.log(`Audit: ${action}`, { jobId, ...details });
+  }
+
+  /**
+   * Get recent audit log entries.
+   *
+   * @param limit - Maximum number of entries to return (default: 50)
+   * @returns Array of recent audit log entries
+   */
+  getAuditLog(limit = 50): AuditLogEntry[] {
+    return this.auditLog.slice(-limit);
   }
 
   /**

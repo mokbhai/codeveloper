@@ -17,6 +17,7 @@ import {
   IconGitBranch,
 } from '@tabler/icons-react';
 import type { Task, TaskStage, AgentStatus } from '@codeveloper/types';
+import { ConfirmModal } from '../common/ConfirmModal';
 
 interface TaskCardProps {
   task: Task;
@@ -196,22 +197,36 @@ export function TaskCard({
               </Tooltip>
             )}
             {onDelete && (
-              <Tooltip label="Delete" position="top">
-                <ActionIcon
-                  size={22}
-                  variant="subtle"
-                  color="red"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(task.id);
-                  }}
-                  styles={{
-                    root: { '&:hover': { background: 'var(--bg-hover)' } },
-                  }}
-                >
-                  <IconTrash size={12} />
-                </ActionIcon>
-              </Tooltip>
+              <ConfirmModal
+                title="Delete Task"
+                message={
+                  <>
+                    Are you sure you want to delete the task{' '}
+                    <strong>"{task.title}"</strong>? This action cannot be undone.
+                  </>
+                }
+                confirmLabel="Delete"
+                confirmColor="red"
+                onConfirm={() => onDelete(task.id)}
+                trigger={(open) => (
+                  <Tooltip label="Delete" position="top">
+                    <ActionIcon
+                      size={22}
+                      variant="subtle"
+                      color="red"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        open();
+                      }}
+                      styles={{
+                        root: { '&:hover': { background: 'var(--bg-hover)' } },
+                      }}
+                    >
+                      <IconTrash size={12} />
+                    </ActionIcon>
+                  </Tooltip>
+                )}
+              />
             )}
           </Flex>
         </Flex>

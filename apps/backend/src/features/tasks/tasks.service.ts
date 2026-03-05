@@ -24,6 +24,11 @@ import {
   TaskStageChangedPayload,
   AgentStatusChangedPayload,
 } from '../websocket/interfaces';
+import {
+  getJobTypeForStage,
+  isValidStageTransition,
+  getValidTargetStages,
+} from './task-mappings';
 
 @Injectable()
 export class TasksService {
@@ -237,18 +242,7 @@ export class TasksService {
       } as AgentStatusChangedPayload);
 
       // Queue the appropriate agent job based on the current stage
-      const stageToJobType: Record<TaskStage, JobType | null> = {
-        [TaskStage.CREATING]: null,
-        [TaskStage.BACKLOG]: null,
-        [TaskStage.PLANNING]: JobType.PLANNER_AGENT,
-        [TaskStage.CODING]: JobType.CODER_AGENT,
-        [TaskStage.REVIEW]: JobType.QA_REVIEWER_AGENT,
-        [TaskStage.HUMAN]: null,
-        [TaskStage.COMPLETED]: null,
-        [TaskStage.ARCHIVED]: null,
-      };
-
-      const jobType = stageToJobType[task.stage as TaskStage];
+      const jobType = getJobTypeForStage(task.stage as TaskStage);
       if (jobType) {
         await this.queueService.addAgentJob({
           jobType,
@@ -348,19 +342,8 @@ export class TasksService {
     try {
       const task = await this.findOne(id);
 
-      // Validate stage transitions
-      const validTransitions: Record<TaskStage, TaskStage[]> = {
-        [TaskStage.CREATING]: [TaskStage.BACKLOG, TaskStage.PLANNING],
-        [TaskStage.BACKLOG]: [TaskStage.PLANNING, TaskStage.ARCHIVED],
-        [TaskStage.PLANNING]: [TaskStage.CODING, TaskStage.BACKLOG],
-        [TaskStage.CODING]: [TaskStage.REVIEW, TaskStage.PLANNING, TaskStage.HUMAN],
-        [TaskStage.REVIEW]: [TaskStage.CODING, TaskStage.HUMAN, TaskStage.COMPLETED],
-        [TaskStage.HUMAN]: [TaskStage.BACKLOG, TaskStage.PLANNING, TaskStage.CODING, TaskStage.REVIEW, TaskStage.COMPLETED],
-        [TaskStage.COMPLETED]: [TaskStage.ARCHIVED],
-        [TaskStage.ARCHIVED]: [],
-      };
-
-      const allowedStages = validTransitions[task.stage as TaskStage] || [];
+      // Validate stage transitions using shared mapping
+      const allowedStages = getValidTargetStages(task.stage as TaskStage);
 
       if (!allowedStages.includes(stage as TaskStage)) {
         throw new BadRequestException(
@@ -388,19 +371,8 @@ export class TasksService {
         timestamp: new Date(),
       } as TaskStageChangedPayload);
 
-      // Queue appropriate agent job based on stage
-      const stageToJobType: Record<TaskStage, JobType | null> = {
-        [TaskStage.CREATING]: null,
-        [TaskStage.BACKLOG]: null,
-        [TaskStage.PLANNING]: JobType.PLANNER_AGENT,
-        [TaskStage.CODING]: JobType.CODER_AGENT,
-        [TaskStage.REVIEW]: JobType.QA_REVIEWER_AGENT,
-        [TaskStage.HUMAN]: null,
-        [TaskStage.COMPLETED]: null,
-        [TaskStage.ARCHIVED]: null,
-      };
-
-      const jobType = stageToJobType[stage as TaskStage];
+      // Queue appropriate agent job based on stage using shared mapping
+      const jobType = getJobTypeForStage(stage as TaskStage);
       if (jobType) {
         await this.queueService.addAgentJob({
           jobType,
