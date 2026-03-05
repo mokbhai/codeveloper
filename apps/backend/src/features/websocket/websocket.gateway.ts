@@ -9,7 +9,8 @@ import {
   MessageBody,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Logger, OnModuleInit } from '@nestjs/common';
+import { Logger, OnModuleInit, Inject } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   SocketEvent,
   TaskUpdatePayload,
@@ -35,7 +36,22 @@ import {
  */
 @WebSocketGateway({
   cors: {
-    origin: '*', // Configure appropriately for production
+    origin: (origin, callback) => {
+      // In development, allow all origins
+      if (process.env.NODE_ENV !== 'production') {
+        callback(null, true);
+        return;
+      }
+
+      // In production, check against allowed origins
+      const allowedOrigins = process.env.CORS_ORIGINS?.split(',').map((o) => o.trim()) || [];
+
+      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
   },
   namespace: '/',
@@ -50,8 +66,11 @@ export class WebsocketGateway
   private readonly logger = new Logger(WebsocketGateway.name);
   private readonly connectedClients = new Map<string, ConnectedClient>();
 
+  constructor(private readonly configService: ConfigService) {}
+
   onModuleInit(): void {
-    this.logger.log('WebSocket Gateway initialized');
+    const corsOrigins = this.configService.get<string | string[]>('websocket.corsOrigins');
+    this.logger.log(`WebSocket Gateway initialized with CORS: ${JSON.stringify(corsOrigins)}`);
   }
 
   afterInit(): void {
