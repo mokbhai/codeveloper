@@ -1,103 +1,106 @@
-import { useCallback } from 'react';
+import { useDroppable } from '@dnd-kit/core';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { Box, Text, Center } from '@mantine/core';
-import { useTasks } from '../../hooks/useTasks';
 import { TaskCard } from './TaskCard';
-import type { TaskStage, Task } from '@codeveloper/types';
+import type { Task, TaskStage } from '@codeveloper/types';
 
 interface KanbanColumnProps {
   projectId: string;
   stage: TaskStage;
   label: string;
   color: string;
+  tasks: Task[];
+  onDelete?: (taskId: string) => void;
 }
 
-export function KanbanColumn({ projectId, stage }: KanbanColumnProps) {
-  const { tasks, moveTask, deleteTask } = useTasks(projectId);
+interface SortableTaskCardProps {
+  task: Task;
+  onDelete?: (taskId: string) => void;
+}
 
-  const columnTasks = tasks.filter((task) => task.stage === stage);
+function SortableTaskCard({ task, onDelete }: SortableTaskCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: task.id,
+    data: {
+      type: 'task',
+      task,
+    },
+  });
 
-  const handleDragStart = useCallback((e: React.DragEvent, taskId: string) => {
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('taskId', taskId);
-    e.dataTransfer.setData('sourceStage', stage);
-  }, [stage]);
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+    cursor: isDragging ? 'grabbing' : 'grab',
+  };
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  }, []);
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+      <TaskCard task={task} onDelete={onDelete} isDragging={isDragging} />
+    </div>
+  );
+}
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    const taskId = e.dataTransfer.getData('taskId');
-    const sourceStage = e.dataTransfer.getData('sourceStage');
-    if (taskId && sourceStage !== stage) {
-      moveTask(taskId, stage);
-    }
-  }, [moveTask, stage]);
-
-  const handleDelete = useCallback((taskId: string) => {
-    if (window.confirm('Are you sure you want to delete this task?')) {
-      deleteTask(taskId);
-    }
-  }, [deleteTask]);
-
-  const handleEdit = useCallback((task: Task) => {
-    console.log('Edit task:', task);
-  }, []);
-
-  const handleStart = useCallback((taskId: string) => {
-    console.log('Start task:', taskId);
-  }, []);
-
-  const handleRetry = useCallback(async (taskId: string) => {
-    console.log('Retry task:', taskId);
-  }, []);
+export function KanbanColumn({
+  stage,
+  tasks,
+  onDelete,
+}: KanbanColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: stage,
+    data: {
+      type: 'column',
+      stage,
+    },
+  });
 
   return (
     <Box
+      ref={setNodeRef}
+      p="sm"
       h="100%"
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
-        minHeight: 100,
+        gap: '10px',
+        overflowY: 'auto',
+        minHeight: 200,
+        transition: 'all 0.2s ease',
+        background: isOver
+          ? 'linear-gradient(180deg, rgba(59, 130, 246, 0.05) 0%, transparent 100%)'
+          : 'transparent',
       }}
     >
-      {columnTasks.length === 0 ? (
-        <Center py="xl">
+      {tasks.length === 0 ? (
+        <Center py="xl" style={{ flex: 1 }}>
           <Box
-            p="md"
+            p="lg"
             style={{
               textAlign: 'center',
               border: '2px dashed var(--border-default)',
               borderRadius: 'var(--radius-md)',
               width: '100%',
+              transition: 'all 0.2s ease',
+              borderColor: isOver ? 'var(--accent-blue)' : 'var(--border-default)',
+              background: isOver ? 'rgba(59, 130, 246, 0.03)' : 'transparent',
             }}
           >
-            <Text size="xs" c="var(--text-tertiary)">
-              No tasks
+            <Text size="xs" c="var(--text-tertiary)" fw={500}>
+              {isOver ? 'Drop here' : 'No tasks'}
             </Text>
           </Box>
         </Center>
       ) : (
-        columnTasks.map((task) => (
-          <div
-            key={task.id}
-            draggable
-            onDragStart={(e) => handleDragStart(e, task.id)}
-            style={{ cursor: 'grab' }}
-          >
-            <TaskCard
-              task={task}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-              onStart={handleStart}
-              onRetry={handleRetry}
-            />
-          </div>
+        tasks.map((task) => (
+          <SortableTaskCard key={task.id} task={task} onDelete={onDelete} />
         ))
       )}
     </Box>

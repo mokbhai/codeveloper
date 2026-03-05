@@ -384,7 +384,7 @@
         "Real-time updates via WebSocket"
       ],
       "priority": 19,
-      "passes": false,
+      "passes": true,
       "notes": "Main user interface for task visualization",
       "dependencies": ["E6-3", "E5-1"],
       "canRunInParallel": false,

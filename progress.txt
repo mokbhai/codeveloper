@@ -89,6 +89,36 @@
 
 ---
 
+## 2026-03-05 23:42 - E6-4 - Create Kanban Board Components
+
+**What was implemented:**
+- Installed dnd-kit library for drag-and-drop functionality (@dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities)
+- Refactored KanbanBoard with DndContext, DragOverlay, and proper sensors configuration
+- Created SortableTaskCard wrapper component with useSortable hook for drag handling
+- Updated KanbanColumn to use useDroppable hook with visual drop zone feedback
+- Enhanced TaskCard with isDragging prop, improved animations, and relative time formatting
+- Added smooth drag animations with scale and rotation transforms
+- Integrated real-time updates via existing useTasks hook with WebSocket support
+- Added progress bar animation for running tasks
+- Improved visual feedback for drop targets and drag states
+
+**Files changed:**
+- apps/frontend/package.json
+- apps/frontend/src/components/kanban/KanbanBoard.tsx
+- apps/frontend/src/components/kanban/KanbanColumn.tsx
+- apps/frontend/src/components/kanban/TaskCard.tsx
+- prd.json
+
+**Learnings for future iterations:**
+- dnd-kit requires separate packages for core, sortable, and utilities
+- Use activationConstraint with distance threshold to prevent accidental drags
+- DragOverlay shows a separate rendered element during drag - doesn't affect original
+- useSortable returns transform/transition for CSS animations
+- SortableContext must wrap each column for proper collision detection
+- WebSocket integration already handled in useTasks hook via TanStack Query invalidation
+
+---
+
 ## 2026-03-05 22:23 - E6-2 - Setup i18n and Core Services
 
 **What was implemented:**
