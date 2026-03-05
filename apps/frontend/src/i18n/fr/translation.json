@@ -172,5 +172,15 @@
     "invalidFormat": "Format invalide",
     "invalidUrl": "Format d'URL invalide",
     "invalidPath": "Format de chemin invalide"
+  },
+  "theme": {
+    "title": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système",
+    "toggle": "Changer de thème",
+    "current": "Thème actuel: {{theme}}",
+    "language": "Langue",
+    "selectLanguage": "Sélectionner la langue"
   }
 }

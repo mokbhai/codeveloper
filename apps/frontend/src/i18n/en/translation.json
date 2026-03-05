@@ -172,5 +172,15 @@
     "invalidFormat": "Invalid format",
     "invalidUrl": "Invalid URL format",
     "invalidPath": "Invalid path format"
+  },
+  "theme": {
+    "title": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "toggle": "Toggle Theme",
+    "current": "Current theme: {{theme}}",
+    "language": "Language",
+    "selectLanguage": "Select Language"
   }
 }
