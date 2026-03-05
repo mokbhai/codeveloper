@@ -57,6 +57,38 @@
 
 ---
 
+## 2026-03-05 23:20 - E6-3 - Create Layout Components
+
+**What was implemented:**
+- MainLayout with responsive sidebar and collapse/expand toggle
+- Sidebar with navigation items (Kanban, Tasks, History) and project links
+- Navbar with user menu, settings, theme toggle, and notifications dropdown
+- Error boundary component with improved fallback UI
+- Loading states and skeletons (KanbanSkeleton, LoadingSpinner, PageLoader)
+
+- Mobile sidebar overlay with smooth transitions
+- LocalStorage persistence for sidebar collapse state
+
+**Files changed:**
+- apps/frontend/src/components/layout/MainLayout.tsx (new)
+- apps/frontend/src/components/layout/Navbar.tsx (new)
+- apps/frontend/src/components/layout/Sidebar.tsx (new)
+- apps/frontend/src/components/layout/Loading.tsx (new)
+- apps/frontend/src/components/layout/index.ts (new)
+- apps/frontend/src/components/common/ErrorBoundary.tsx (enhanced)
+
+**Learnings for future iterations:**
+- Mantine's useMediaQuery hook for responsive design
+- Avoid setState in useEffect to prevent cascading renders - compute derived state instead
+- Use useCallback for stable function references
+- Dark theme uses CSS variables (--bg-primary, --bg-secondary, etc)
+- localStorage for persisting user preferences
+
+- Mobile sidebar needs fixed positioning with z-index management
+- Sidebar navigation items include project list from useProjects hook
+
+---
+
 ## 2026-03-05 22:23 - E6-2 - Setup i18n and Core Services
 
 **What was implemented:**

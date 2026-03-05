@@ -365,7 +365,7 @@
         "Loading states and skeletons"
       ],
       "priority": 18,
-      "passes": false,
+      "passes": true,
       "notes": "UI shell for the application",
       "dependencies": ["E6-2"],
       "canRunInParallel": false,

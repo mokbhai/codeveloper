@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ralph Loop Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-tertiary: #e8e8e8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent: #3b82f6;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border: #e5e7eb;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1a1a1a;
+                --bg-secondary: #262626;
+                --bg-tertiary: #333333;
+                --text-primary: #f5f5f5;
+                --text-secondary: #a3a3a3;
+                --border: #404040;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-info h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .header-info .branch {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar-container {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            height: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--success), var(--accent));
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .panel-badge {
+            background: var(--accent);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Task List */
+        .task-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: var(--bg-secondary);
+            transition: background 0.2s;
+        }
+
+        .task-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-status {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .task-status.pending {
+            background: var(--warning);
+            color: white;
+        }
+
+        .task-status.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .task-status.current {
+            background: var(--accent);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-id {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .task-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .task-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .task-priority {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--bg-tertiary);
+        }
+
+        /* Current Task Panel */
+        .current-task {
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: white;
+        }
+
+        .current-task .panel-title {
+            color: white;
+        }
+
+        .current-task-content {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .acceptance-criteria {
+            margin-top: 12px;
+        }
+
+        .acceptance-criteria h4 {
+            font-size: 13px;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .criterion {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .criterion::before {
+            content: "○";
+            opacity: 0.6;
+        }
+
+        /* Commits Panel */
+        .commit-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .commit-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .commit-item:last-child {
+            border-bottom: none;
+        }
+
+        .commit-hash {
+            font-family: monospace;
+            font-size: 12px;
+            background: var(--bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .commit-message {
+            font-size: 13px;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .commit-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        /* Patterns Panel */
+        .patterns-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .pattern-item {
+            padding: 10px 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            border-left: 3px solid var(--accent);
+        }
+
+        /* Timeline */
+        .timeline {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            width: 140px;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .timeline-details {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Error State */
+        .error-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--error);
+        }
+
+        .error-state h3 {
+            margin-bottom: 8px;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Refresh indicator */
+        .refresh-info {
+            text-align: center;
+            padding: 12px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-stats {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-info">
+                <h1 id="project-name">Loading...</h1>
+                <div class="branch" id="branch-name">-</div>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <div class="stat-value" id="completed-count">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="remaining-count">0</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="total-count">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                <div class="progress-text" id="progress-text">0%</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid">
+            <!-- Current Task Panel -->
+            <div class="panel current-task">
+                <div class="panel-header">
+                    <h2 class="panel-title">Current Task</h2>
+                </div>
+                <div id="current-task-content">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task List Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">All Tasks</h2>
+                    <span class="panel-badge" id="task-count">0 tasks</span>
+                </div>
+                <div class="task-list" id="task-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading tasks...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commits Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Recent Commits</h2>
+                </div>
+                <div class="commit-list" id="commit-list">
+                    <div class="loading">Loading commits...</div>
+                </div>
+            </div>
+
+            <!-- Patterns Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Codebase Patterns</h2>
+                </div>
+                <div class="patterns-list" id="patterns-list">
+                    <div class="loading">Loading patterns...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="panel" style="margin-top: 20px;">
+            <div class="panel-header">
+                <h2 class="panel-title">Activity Timeline</h2>
+            </div>
+            <div class="timeline" id="timeline">
+                <div class="loading">Loading timeline...</div>
+            </div>
+        </div>
+
+        <!-- Refresh Info -->
+        <div class="refresh-info">
+            Auto-refreshing every 5 seconds | Last updated: <span id="last-update">-</span>
+        </div>
+    </div>
+
+    <script>
+        // Data fetching
+        async function fetchPRD() {
+            try {
+                const response = await fetch('../../prd.json');
+                if (!response.ok) throw new Error('Failed to fetch prd.json');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching prd.json:', error);
+                return null;
+            }
+        }
+
+        async function fetchProgress() {
+            try {
+                const response = await fetch('../../progress.txt');
+                if (!response.ok) throw new Error('Failed to fetch progress.txt');
+                return await response.text();
+            } catch (error) {
+                console.error('Error fetching progress.txt:', error);
+                return '';
+            }
+        }
+
+        // Parse progress.txt
+        function parseProgress(content) {
+            const patterns = [];
+            const timeline = [];
+
+            if (!content) return { patterns, timeline };
+
+            const lines = content.split('\n');
+            let currentSection = null;
+            let currentItem = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+
+                // Check for Codebase Patterns section
+                if (line === '## Codebase Patterns') {
+                    currentSection = 'patterns';
+                    continue;
+                }
+
+                // Check for timeline entries (## Date - ID - Title)
+                const timelineMatch = line.match(/^## \[?([^\]]+)\]? - ([A-Z0-9-]+) - (.+)$/);
+                if (timelineMatch) {
+                    currentSection = 'timeline';
+                    currentItem = {
+                        time: timelineMatch[1],
+                        id: timelineMatch[2],
+                        title: timelineMatch[3],
+                        files: [],
+                        learnings: []
+                    };
+                    timeline.push(currentItem);
+                    continue;
+                }
+
+                // Parse patterns
+                if (currentSection === 'patterns' && line.startsWith('- ')) {
+                    patterns.push(line.substring(2));
+                }
+
+                // Parse timeline details
+                if (currentSection === 'timeline' && currentItem) {
+                    if (line.startsWith('**Files changed:**')) {
+                        // Next line has files
+                        continue;
+                    }
+                    if (line.startsWith('- ') && !line.startsWith('**')) {
+                        if (currentItem.learnings.length < 3) {
+                            currentItem.learnings.push(line.substring(2));
+                        }
+                    }
+                }
+
+                // Reset on separator
+                if (line === '---') {
+                    currentSection = null;
+                    currentItem = null;
+                }
+            }
+
+            return { patterns, timeline };
+        }
+
+        // Render functions
+        function renderHeader(prd) {
+            if (!prd) return;
+
+            document.getElementById('project-name').textContent = prd.project || 'Unknown Project';
+            document.getElementById('branch-name').textContent = `Branch: ${prd.branchName || 'main'}`;
+
+            const stories = prd.userStories || [];
+            const completed = stories.filter(s => s.passes).length;
+            const total = stories.length;
+
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('remaining-count').textContent = total - completed;
+            document.getElementById('total-count').textContent = total;
+            document.getElementById('task-count').textContent = `${total} tasks`;
+
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').textContent = `${percent}%`;
+        }
+
+        function renderCurrentTask(prd) {
+            const container = document.getElementById('current-task-content');
+
+            if (!prd || !prd.userStories) {
+                container.innerHTML = '<div class="error-state">No tasks found</div>';
+                return;
+            }
+
+            const current = prd.userStories
+                .filter(s => !s.passes)
+                .sort((a, b) => (a.priority || 999) - (b.priority || 999))[0];
+
+            if (!current) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h3>All Tasks Complete!</h3>
+                        <p style="opacity: 0.8; margin-top: 8px;">Great job!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="current-task-content">
+                    <div style="font-size: 12px; opacity: 0.8; margin-bottom: 4px;">${current.id}</div>
+                    <h3 style="margin-bottom: 8px;">${current.title}</h3>
+                    <p style="font-size: 14px; opacity: 0.9; margin-bottom: 12px;">${current.description}</p>
+                    ${current.acceptanceCriteria ? `
+                        <div class="acceptance-criteria">
+                            <h4>Acceptance Criteria</h4>
+                            ${current.acceptanceCriteria.map(c => `
+                                <div class="criterion">${c}</div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${current.notes ? `
+                        <div style="margin-top: 12px; font-size: 13px; opacity: 0.8;">
+                            <strong>Notes:</strong> ${current.notes}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderTaskList(prd) {
+            const container = document.getElementById('task-list');
+
+            if (!prd || !prd.userStories || prd.userStories.length === 0) {
+                container.innerHTML = '<div class="error-state">No tasks found</div>';
+                return;
+            }
+
+            const sorted = [...prd.userStories].sort((a, b) => {
+                // Completed at bottom
+                if (a.passes !== b.passes) return a.passes ? 1 : -1;
+                // Then by priority
+                return (a.priority || 999) - (b.priority || 999);
+            });
+
+            // Find current task
+            const currentId = sorted.find(s => !s.passes)?.id;
+
+            container.innerHTML = sorted.map(task => {
+                let statusClass = task.passes ? 'completed' : 'pending';
+                let statusIcon = task.passes ? '✓' : '○';
+
+                if (!task.passes && task.id === currentId) {
+                    statusClass = 'current';
+                    statusIcon = '▶';
+                }
+
+                return `
+                    <div class="task-item ${task.passes ? 'completed' : ''}">
+                        <div class="task-status ${statusClass}">${statusIcon}</div>
+                        <div class="task-content">
+                            <div class="task-id">${task.id}</div>
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-description">${task.description}</div>
+                        </div>
+                        <div class="task-priority">P${task.priority || '-'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCommits() {
+            const container = document.getElementById('commit-list');
+
+            // Since we can't run git commands from browser, show placeholder
+            // In a real implementation, this would need a backend endpoint
+            container.innerHTML = `
+                <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                    <p>Run in terminal to see commits:</p>
+                    <code style="background: var(--bg-tertiary); padding: 8px 12px; border-radius: 4px; display: inline-block; margin-top: 8px;">
+                        git log --oneline -10
+                    </code>
+                </div>
+            `;
+        }
+
+        function renderPatterns(patterns) {
+            const container = document.getElementById('patterns-list');
+
+            if (!patterns || patterns.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        No patterns discovered yet
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = patterns.map(p => `
+                <div class="pattern-item">${p}</div>
+            `).join('');
+        }
+
+        function renderTimeline(timeline) {
+            const container = document.getElementById('timeline');
+
+            if (!timeline || timeline.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        No activity recorded yet
+                    </div>
+                `;
+                return;
+            }
+
+            // Show most recent first
+            const sorted = [...timeline].reverse();
+
+            container.innerHTML = sorted.slice(0, 20).map(item => `
+                <div class="timeline-item">
+                    <div class="timeline-time">${item.time}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">${item.id}: ${item.title}</div>
+                        ${item.learnings.length > 0 ? `
+                            <div class="timeline-details">
+                                ${item.learnings.slice(0, 2).join('<br>')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Main update function
+        async function updateDashboard() {
+            const [prd, progressContent] = await Promise.all([
+                fetchPRD(),
+                fetchProgress()
+            ]);
+
+            const { patterns, timeline } = parseProgress(progressContent);
+
+            renderHeader(prd);
+            renderCurrentTask(prd);
+            renderTaskList(prd);
+            renderCommits();
+            renderPatterns(patterns);
+            renderTimeline(timeline);
+
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Initialize
+        updateDashboard();
+
+        // Auto-refresh every 5 seconds
+        setInterval(updateDashboard, 5000);
+    </script>
+</body>
+</html>
