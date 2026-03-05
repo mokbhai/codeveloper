@@ -1,12 +1,10 @@
 import {
   Card,
   Badge,
-  Group,
   Stack,
   Text,
   ActionIcon,
   Tooltip,
-  Box,
   Flex,
 } from '@mantine/core';
 import { IconTrash, IconEdit, IconPlayerPlay, IconRefresh } from '@tabler/icons-react';

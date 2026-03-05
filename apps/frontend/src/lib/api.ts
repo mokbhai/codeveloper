@@ -1,6 +1,15 @@
 import axios from 'axios';
 import type { AxiosInstance } from 'axios';
-import type { Task, CreateTaskDto, UpdateTaskDto } from '@codeveloper/types';
+import type {
+  Task,
+  CreateTaskDto,
+  UpdateTaskDto,
+  Project,
+  CreateProjectDto,
+  UpdateProjectDto,
+  ApiKey,
+  CreateApiKeyDto,
+} from '@codeveloper/types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
@@ -63,22 +72,22 @@ class ApiClient {
   }
 
   // Project endpoints
-  async getProjects(): Promise<any[]> {
+  async getProjects(): Promise<Project[]> {
     const response = await this.client.get('/projects');
     return response.data;
   }
 
-  async getProject(projectId: string): Promise<any> {
+  async getProject(projectId: string): Promise<Project> {
     const response = await this.client.get(`/projects/${projectId}`);
     return response.data;
   }
 
-  async createProject(dto: { name: string; path: string; gitUrl?: string; concurrency?: number }): Promise<any> {
+  async createProject(dto: CreateProjectDto): Promise<Project> {
     const response = await this.client.post('/projects', dto);
     return response.data;
   }
 
-  async updateProject(projectId: string, dto: any): Promise<any> {
+  async updateProject(projectId: string, dto: UpdateProjectDto): Promise<Project> {
     const response = await this.client.patch(`/projects/${projectId}`, dto);
     return response.data;
   }
@@ -88,12 +97,12 @@ class ApiClient {
   }
 
   // API Keys endpoints
-  async getApiKeys(): Promise<any[]> {
+  async getApiKeys(): Promise<ApiKey[]> {
     const response = await this.client.get('/api-keys');
     return response.data;
   }
 
-  async createApiKey(dto: { name: string; provider: string; key: string; endpoint?: string }): Promise<any> {
+  async createApiKey(dto: CreateApiKeyDto): Promise<ApiKey> {
     const response = await this.client.post('/api-keys', dto);
     return response.data;
   }

@@ -11,7 +11,7 @@ interface KanbanColumnProps {
   color: string;
 }
 
-export function KanbanColumn({ projectId, stage, label, color }: KanbanColumnProps) {
+export function KanbanColumn({ projectId, stage }: KanbanColumnProps) {
   const { tasks, moveTask, deleteTask } = useTasks(projectId);
 
   const columnTasks = tasks.filter((task) => task.stage === stage);

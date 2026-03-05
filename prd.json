@@ -1,0 +1,414 @@
+{
+  "project": "cowork",
+  "branchName": "feature/codeveloper-mvp",
+  "description": "CoDeveloper MVP - AI-powered autonomous development orchestration system with Spec, Planner, Coder, and Review agents",
+  "techStack": {
+    "stack": "typescript",
+    "languages": "TypeScript",
+    "frameworks": "NestJS, React, Prisma, BullMQ, TanStack Query, Mantine"
+  },
+  "codingPatterns": [
+    "Naming: camelCase for functions, PascalCase for components",
+    "Linter: ESLint",
+    "Imports: ESM (import/export)",
+    "Testing: Jest (backend), Vitest (frontend), Playwright (e2e)",
+    "Structure: Feature-based modules (NestJS)",
+    "Database: Prisma ORM with SQLite",
+    "Queue: BullMQ with Redis",
+    "Real-time: WebSocket Gateway",
+    "Agents: Anthropic Agent SDK"
+  ],
+  "reviewConfig": {
+    "enabled": true,
+    "minReviews": 1,
+    "maxReviews": 5
+  },
+  "parallelConfig": {
+    "enabled": false,
+    "maxWorkers": 4,
+    "useWorktrees": true
+  },
+  "userStories": [
+    {
+      "id": "E1-1",
+      "title": "Initialize Monorepo with pnpm Workspaces",
+      "description": "Create monorepo structure with pnpm workspaces including apps/backend, apps/frontend, and packages/shared-types",
+      "acceptanceCriteria": [
+        "pnpm-workspace.yaml configured",
+        "apps/backend directory exists",
+        "apps/frontend directory exists",
+        "packages/shared-types directory exists",
+        "Root package.json with workspace scripts"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Foundation for the entire project structure",
+      "dependencies": [],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["setup", "infrastructure"]
+    },
+    {
+      "id": "E1-2",
+      "title": "Initialize NestJS Backend",
+      "description": "Set up NestJS backend with TypeScript, ESLint, Prettier, and proper module structure",
+      "acceptanceCriteria": [
+        "NestJS app running on port 3001",
+        "TypeScript configured with strict mode",
+        "ESLint and Prettier configured",
+        "Basic app.module.ts structure",
+        "Health check endpoint working"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "Core backend framework setup",
+      "dependencies": ["E1-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["setup", "backend"]
+    },
+    {
+      "id": "E1-3",
+      "title": "Setup Prisma with SQLite",
+      "description": "Configure Prisma ORM with SQLite database, create initial schema for projects, tasks, and API keys",
+      "acceptanceCriteria": [
+        "prisma/schema.prisma with Project, Task, ApiKey models",
+        "PrismaModule created with global scope",
+        "PrismaService with connection lifecycle",
+        "Initial migration generated and applied",
+        "Database file created at prisma/dev.db"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Database layer with Prisma ORM",
+      "dependencies": ["E1-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["database", "backend"]
+    },
+    {
+      "id": "E1-4",
+      "title": "Setup Structured Logging with Pino",
+      "description": "Implement structured JSON logging with Pino, configured for different environments",
+      "acceptanceCriteria": [
+        "LoggingModule with Pino configured",
+        "Pretty printing in development",
+        "JSON structured logs in production",
+        "Log levels configurable via environment",
+        "Correlation IDs for request tracing"
+      ],
+      "priority": 4,
+      "passes": true,
+      "notes": "Essential for debugging and monitoring",
+      "dependencies": ["E1-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["logging", "backend"]
+    },
+    {
+      "id": "E1-5",
+      "title": "Create Shared Types Package",
+      "description": "Define TypeScript interfaces for API contracts, task statuses, and agent types in packages/shared-types",
+      "acceptanceCriteria": [
+        "TaskStatus enum (PENDING, IN_PROGRESS, IN_REVIEW, COMPLETED, FAILED)",
+        "TaskPriority enum (LOW, MEDIUM, HIGH, CRITICAL)",
+        "AgentType enum (SPEC, PLANNER, CODER, REVIEW)",
+        "Project, Task, ApiKey interfaces",
+        "Package exports from index.ts"
+      ],
+      "priority": 5,
+      "passes": true,
+      "notes": "Shared types for type safety across frontend and backend",
+      "dependencies": ["E1-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["types", "shared"]
+    },
+    {
+      "id": "E2-1",
+      "title": "Projects Feature",
+      "description": "Implement CRUD operations for project management with proper validation and error handling",
+      "acceptanceCriteria": [
+        "ProjectsModule, ProjectsController, ProjectsService created",
+        "POST /api/projects endpoint",
+        "GET /api/projects endpoint with pagination",
+        "GET /api/projects/:id endpoint",
+        "DELETE /api/projects/:id endpoint"
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": "Core feature for managing development projects",
+      "dependencies": ["E1-3"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["feature", "backend", "crud"]
+    },
+    {
+      "id": "E2-2",
+      "title": "API Keys Feature",
+      "description": "Implement API key management for authenticating agent requests with secure key generation",
+      "acceptanceCriteria": [
+        "ApiKeysModule, ApiKeysController, ApiKeysService created",
+        "POST /api/api-keys endpoint with secure key generation",
+        "GET /api/api-keys endpoint",
+        "DELETE /api/api-keys/:id endpoint",
+        "API key hashing before storage"
+      ],
+      "priority": 7,
+      "passes": true,
+      "notes": "Secure authentication for agent access",
+      "dependencies": ["E1-3"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["feature", "backend", "security"]
+    },
+    {
+      "id": "E2-3",
+      "title": "Tasks Feature",
+      "description": "Implement comprehensive task management with status tracking, priorities, and project association",
+      "acceptanceCriteria": [
+        "TasksModule, TasksController, TasksService created",
+        "POST /api/projects/:projectId/tasks endpoint",
+        "GET /api/projects/:projectId/tasks endpoint with filtering",
+        "PATCH /api/tasks/:id/status endpoint",
+        "GET /api/tasks/:id endpoint",
+        "Task status transitions validated"
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "Central feature for task orchestration",
+      "dependencies": ["E2-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["feature", "backend", "crud"]
+    },
+    {
+      "id": "E3-1",
+      "title": "Setup BullMQ Queue Module",
+      "description": "Configure BullMQ with Redis for job queuing, supporting multiple queue types for different agent workflows",
+      "acceptanceCriteria": [
+        "QueueModule with BullModule configured",
+        "Redis connection configured via environment",
+        "Spec, Planner, Coder, Review queues defined",
+        "Queue health check endpoint",
+        "Connection retry logic implemented"
+      ],
+      "priority": 9,
+      "passes": true,
+      "notes": "Job queue infrastructure for async processing",
+      "dependencies": ["E1-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["queue", "infrastructure", "backend"]
+    },
+    {
+      "id": "E3-2",
+      "title": "Create Worker Process Infrastructure",
+      "description": "Implement NestJS worker process for consuming BullMQ jobs with graceful shutdown and error handling",
+      "acceptanceCriteria": [
+        "workers/main.ts with worker bootstrap",
+        "WorkersModule with queue processors registered",
+        "Graceful shutdown handling",
+        "Error handling and job retry logic",
+        "Worker can run independently from main API"
+      ],
+      "priority": 10,
+      "passes": true,
+      "notes": "Separate process for queue consumption",
+      "dependencies": ["E3-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["worker", "infrastructure", "backend"]
+    },
+    {
+      "id": "E4-1",
+      "title": "Create Spec Agent",
+      "description": "Implement Spec agent using Anthropic Agent SDK for analyzing requirements and creating specifications from GitHub issues or PRDs",
+      "acceptanceCriteria": [
+        "BaseAgent abstract class with common functionality",
+        "SpecAgent extending BaseAgent with system prompt",
+        "SpecAgentProcessor consuming from spec queue",
+        "Handles requirement analysis and spec generation",
+        "Updates task status on completion"
+      ],
+      "priority": 11,
+      "passes": true,
+      "notes": "First agent in the pipeline - analyzes requirements",
+      "dependencies": ["E3-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["agent", "ai", "worker"]
+    },
+    {
+      "id": "E4-2",
+      "title": "Create Planner Agent",
+      "description": "Implement Planner agent for breaking down specifications into implementable tasks with dependencies",
+      "acceptanceCriteria": [
+        "PlannerAgent extending BaseAgent with system prompt",
+        "PlannerAgentProcessor consuming from planner queue",
+        "Handles task decomposition and dependency analysis",
+        "Creates subtasks in database",
+        "Updates parent task status"
+      ],
+      "priority": 12,
+      "passes": true,
+      "notes": "Second agent - creates implementation plan",
+      "dependencies": ["E4-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["agent", "ai", "worker"]
+    },
+    {
+      "id": "E4-3",
+      "title": "Create Coder and Review Agents",
+      "description": "Implement Coder agent for code generation and Review agent for quality assurance",
+      "acceptanceCriteria": [
+        "CoderAgent with code generation capabilities",
+        "CoderAgentProcessor for coding tasks",
+        "ReviewAgent with code review capabilities",
+        "ReviewAgentProcessor for review tasks",
+        "Agents interact with worktrees for isolation"
+      ],
+      "priority": 13,
+      "passes": true,
+      "notes": "Core development agents - implement and review code",
+      "dependencies": ["E4-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["agent", "ai", "worker"]
+    },
+    {
+      "id": "E5-1",
+      "title": "Create WebSocket Gateway",
+      "description": "Implement WebSocket gateway for real-time task updates, agent progress, and system notifications",
+      "acceptanceCriteria": [
+        "WsGateway with @WebSocketGateway decorator",
+        "Connection authentication with API keys",
+        "Task status update events",
+        "Agent progress events",
+        "Frontend can subscribe to project updates"
+      ],
+      "priority": 14,
+      "passes": true,
+      "notes": "Real-time communication layer",
+      "dependencies": ["E2-3"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["websocket", "realtime", "backend"]
+    },
+    {
+      "id": "E5-2",
+      "title": "Create Worktree Service",
+      "description": "Implement git worktree management for isolated development environments per task",
+      "acceptanceCriteria": [
+        "WorktreesService with git worktree operations",
+        "Create worktree for task",
+        "List worktrees",
+        "Remove worktree after completion",
+        "Integration with Coder agent"
+      ],
+      "priority": 15,
+      "passes": true,
+      "notes": "Isolation mechanism for parallel development",
+      "dependencies": ["E1-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["git", "isolation", "backend"]
+    },
+    {
+      "id": "E6-1",
+      "title": "Initialize Frontend with Vite",
+      "description": "Set up React frontend with Vite, TypeScript, TanStack Query, and Mantine UI library",
+      "acceptanceCriteria": [
+        "Vite app configured with React and TypeScript",
+        "TanStack Query setup with QueryClient",
+        "Mantine UI library installed and configured",
+        "React Router for navigation",
+        "API client with axios and error handling"
+      ],
+      "priority": 16,
+      "passes": true,
+      "notes": "Frontend foundation with modern tooling",
+      "dependencies": ["E1-5"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["frontend", "setup"]
+    },
+    {
+      "id": "E6-2",
+      "title": "Setup i18n and Core Services",
+      "description": "Configure internationalization and core frontend services (API, notifications, theme)",
+      "acceptanceCriteria": [
+        "i18n setup with react-i18next",
+        "API service with typed endpoints",
+        "Notification service with Mantine notifications",
+        "Theme provider with dark/light mode",
+        "WebSocket hook for real-time updates"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "Core frontend infrastructure",
+      "dependencies": ["E6-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["frontend", "services"]
+    },
+    {
+      "id": "E6-3",
+      "title": "Create Layout Components",
+      "description": "Build responsive layout components including navbar, sidebar, and main content area",
+      "acceptanceCriteria": [
+        "MainLayout with responsive sidebar",
+        "Navbar with user menu and settings",
+        "Sidebar with navigation items",
+        "Error boundary component",
+        "Loading states and skeletons"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": "UI shell for the application",
+      "dependencies": ["E6-2"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["frontend", "ui", "components"]
+    },
+    {
+      "id": "E6-4",
+      "title": "Create Kanban Board Components",
+      "description": "Implement Kanban board with drag-and-drop for task management with columns for each status",
+      "acceptanceCriteria": [
+        "KanbanBoard with status columns",
+        "KanbanColumn component",
+        "TaskCard with task details",
+        "Drag and drop with dnd-kit",
+        "Real-time updates via WebSocket"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": "Main user interface for task visualization",
+      "dependencies": ["E6-3", "E5-1"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["frontend", "ui", "kanban"]
+    },
+    {
+      "id": "E7-1",
+      "title": "Setup Testing Infrastructure",
+      "description": "Configure comprehensive testing with Jest, Vitest, and Playwright for unit, integration, and e2e tests",
+      "acceptanceCriteria": [
+        "Jest configured for backend unit tests",
+        "Vitest configured for frontend unit tests",
+        "Playwright configured for e2e tests",
+        "Test scripts in package.json",
+        "CI pipeline configuration"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": "Quality assurance through automated testing",
+      "dependencies": ["E6-4"],
+      "canRunInParallel": false,
+      "parallelGroup": null,
+      "tags": ["testing", "quality", "ci"]
+    }
+  ]
+}

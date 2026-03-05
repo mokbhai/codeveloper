@@ -11,6 +11,7 @@ import type {
   CreateTaskDto,
   UpdateTaskDto,
   TaskStage,
+  AgentStatus,
 } from '@codeveloper/types';
 
 // Define SocketEvent as a const object to match socket.ts
@@ -102,7 +103,7 @@ export function useTasks(projectId: string | undefined) {
           task.id === taskId
             ? {
                 ...task,
-                agentStatus: agentStatus as any,
+                agentStatus: agentStatus as AgentStatus,
               }
             : task
         );

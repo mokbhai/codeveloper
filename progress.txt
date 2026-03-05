@@ -1,0 +1,58 @@
+## Codebase Patterns
+- NestJS modules organized by feature (apps/backend/src/features/*)
+- Core infrastructure in dedicated modules (apps/backend/src/core/*)
+- Prisma service injected globally via GLOBAL_MODULE
+- BullMQ queues named by agent type (spec, planner, coder, review)
+- Agents extend BaseAgent abstract class with execute() method
+- Workers run as separate NestJS process (apps/backend/src/workers/main.ts)
+- WebSocket gateway uses @WebSocketGateway decorator with authentication
+- Git worktrees used for isolated development per task
+- Shared types in packages/shared-types for type safety across apps
+
+---
+
+## 2025-03-05 - Ralph Loop Setup
+
+**What was implemented:**
+- Created comprehensive prd.json with 20 tasks from CoDeveloper MVP plan
+- Tasks E1-1 through E5-2 (15 tasks) marked complete based on existing implementation
+- Tasks E6-1 through E7-1 (5 tasks) marked incomplete for frontend and testing
+
+**Files changed:**
+- prd.json
+
+**Learnings for future iterations:**
+- Backend implementation is largely complete with feature-based modules
+- Frontend needs initialization with Vite, React, TanStack Query, Mantine
+- Testing infrastructure needs setup with Jest, Vitest, Playwright
+
+---
+
+## 2026-03-05 21:56 - E6-1 - Initialize Frontend with Vite
+
+**What was implemented:**
+- Verified and completed frontend initialization with Vite + React + TypeScript
+- TanStack Query configured with QueryClient in App.tsx
+- Mantine UI library integrated with MantineProvider and Notifications
+- React Router setup with routes for /, /kanban, /settings
+- API client with axios, interceptors, and comprehensive error handling
+- Fixed ESLint errors: unused imports in ErrorBoundary, TaskCard, KanbanColumn; replaced `any` types with proper types
+- Fixed TypeScript issues: type-only imports for ErrorInfo, ReactNode
+- Updated Vite proxy to use correct backend port 3001
+
+**Files changed:**
+- apps/frontend/vite.config.ts
+- apps/frontend/src/components/common/ErrorBoundary.tsx
+- apps/frontend/src/components/kanban/KanbanColumn.tsx
+- apps/frontend/src/components/kanban/TaskCard.tsx
+- apps/frontend/src/hooks/useTasks.ts
+- apps/frontend/src/lib/api.ts
+- prd.json
+
+**Learnings for future iterations:**
+- Frontend was already largely set up from previous implementation
+- ESLint config doesn't allow unused vars even with underscore prefix
+- TypeScript verbatimModuleSyntax requires type-only imports for interfaces
+- Kanban components and hooks are already implemented but have placeholder functionality
+
+---
