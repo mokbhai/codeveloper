@@ -146,3 +146,36 @@
 - Existing WebSocket service in services/websocket.ts is comprehensive with all event handlers
 
 ---
+## 2026-03-05 23:51 - E7-1 - Setup Testing Infrastructure
+
+**What was implemented:**
+- Verified Jest configuration for backend unit tests (jest.config.js)
+- Verified Vitest configuration for frontend unit tests with jsdom environment
+- Verified Playwright configuration for frontend e2e tests
+- Added @vitest/coverage-v8 dependency for frontend coverage reporting
+- Created GitHub Actions CI pipeline with 5 jobs:
+  - lint: Runs ESLint across all packages
+  - test-backend: Runs Jest tests with coverage
+  - test-frontend: Runs Vitest tests with coverage
+  - test-e2e: Runs Playwright e2e tests
+  - build: Builds all packages
+- Added test:coverage, test:e2e, test:backend, test:frontend scripts to root package.json
+- Added test:coverage alias to backend package.json
+- Updated .gitignore with coverage/ and playwright-report/ directories
+
+**Files changed:**
+- .github/workflows/ci.yml (new)
+- package.json
+- apps/backend/package.json
+- apps/frontend/package.json
+- .gitignore
+- pnpm-lock.yaml
+
+**Learnings for future iterations:**
+- Backend uses Jest with ts-jest preset, frontend uses Vitest with jsdom
+- Coverage directories should be in .gitignore (coverage/, playwright-report/)
+- CI pipeline should run tests in parallel for faster feedback
+- Playwright requires browser installation step in CI (playwright install --with-deps)
+- pnpm -r test:coverage requires each package to have test:coverage script
+
+---
